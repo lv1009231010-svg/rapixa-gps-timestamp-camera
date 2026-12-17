@@ -1,0 +1,30 @@
+{
+  "name": "rapixa-gps-timestamp-camera",
+  "version": "1.0.0",
+  "description": "Zero-dependency browser-local JPEG EXIF timestamp & GPS reader, HTML5 Canvas demo, and official documentation for Rapixa GPS Timestamp Camera (iOS, Android & Web).",
+  "type": "module",
+  "main": "./src/jpeg-exif-reader.js",
+  "exports": {
+    ".": "./src/jpeg-exif-reader.js"
+  },
+  "scripts": {
+    "test": "node --test test/exif-reader.test.mjs"
+  },
+  "keywords": [
+    "exif",
+    "jpeg",
+    "gps",
+    "timestamp",
+    "watermark",
+    "camera",
+    "html5-canvas",
+    "privacy"
+  ],
+  "author": "Shunqi Wujie Technology Co., Ltd.",
+  "license": "MIT",
+  "homepage": "https://www.shunqiwujie.com/rapixa/?utm_source=github&utm_medium=referral&utm_campaign=launch-kit",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lv1009231010-svg/rapixa-gps-timestamp-camera.git"
+  }
+}

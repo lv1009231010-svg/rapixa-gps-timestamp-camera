@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rapixa Local EXIF &amp; Canvas Timestamp Demo (Zero Upload)</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+      main {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.75rem;
+      }
+      p.lead {
+        margin: 0 0 24px;
+        color: var(--muted);
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+      input[type="text"],
+      input[type="file"] {
+        background: #0f172a;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        padding: 10px 12px;
+        font-size: 0.95rem;
+      }
+      button {
+        margin-top: 16px;
+        background: var(--accent);
+        color: #082f49;
+        font-weight: 700;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 18px;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      pre {
+        background: #0b1120;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        overflow-x: auto;
+        font-size: 0.85rem;
+        color: #cbd5e1;
+      }
+      canvas {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #020617;
+      }
+      a {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Browser-Local EXIF &amp; Timestamp Canvas Demo</h1>
+      <p class="lead">
+        100% client-side reference demo using <code>src/jpeg-exif-reader.js</code>. Zero network
+        requests—verify in your browser DevTools Network tab. Need full templates, batch gallery
+        stamping, or video overlays? Try the hosted
+        <a
+          href="https://www.shunqiwujie.com/rapixa/tools/timestamp-photo-online/?utm_source=github&utm_medium=referral&utm_campaign=launch-kit"
+          >Rapixa Online Tool</a
+        >
+        or <a href="https://www.shunqiwujie.com/rapixa/?utm_source=github&utm_medium=referral&utm_campaign=launch-kit">Rapixa for iPhone &amp; Android</a>.
+      </p>
+
+      <div class="panel">
+        <label>
+          Select a JPEG photo (never leaves your device)
+          <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" />
+        </label>
+
+        <div class="controls">
+          <label>
+            Timestamp text
+            <input id="tsInput" type="text" placeholder="Auto-filled from EXIF DateTimeOriginal" />
+          </label>
+          <label>
+            GPS / Location line
+            <input id="gpsInput" type="text" placeholder="Auto-filled from EXIF GPS" />
+          </label>
+          <label>
+            Work Note (optional)
+            <input id="noteInput" type="text" placeholder="e.g. Delivery POD #408 / Site Check" />
+          </label>
+        </div>
+
+        <button id="downloadBtn" disabled>Download Stamped Copy (JPG)</button>
+      </div>
+
+      <div class="panel">
+        <strong>Parsed EXIF Metadata</strong>
+        <pre id="exifOut">Select a JPEG photo to inspect EXIF DateTimeOriginal &amp; GPS tags locally.</pre>
+      </div>
+
+      <div class="panel">
+        <canvas id="canvas"></canvas>
+      </div>
+    </main>
+
+    <script type="module">
+      import { parseJpegExif } from "../src/jpeg-exif-reader.js";
+
+      const fileInput = document.getElementById("fileInput");
+      const tsInput = document.getElementById("tsInput");
+      const gpsInput = document.getElementById("gpsInput");
+      const noteInput = document.getElementById("noteInput");
+      const exifOut = document.getElementById("exifOut");
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const downloadBtn = document.getElementById("downloadBtn");
+
+      let loadedImage = null;
+      let loadedFilename = "stamped-photo.jpg";
+
+      function renderCanvas() {
+        if (!loadedImage) return;
+        const w = loadedImage.naturalWidth;
+        const h = loadedImage.naturalHeight;
+        canvas.width = w;
+        canvas.height = h;
+        ctx.drawImage(loadedImage, 0, 0, w, h);
+
+        const lines = [tsInput.value.trim(), gpsInput.value.trim(), noteInput.value.trim()].filter(Boolean);
+        if (!lines.length) return;
+
+        const baseSize = Math.max(18, Math.round(Math.min(w, h) * 0.032));
+        const pad = Math.round(baseSize * 0.75);
+        const lineHeight = Math.round(baseSize * 1.38);
+
+        ctx.font = `600 ${baseSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        const maxWidth = Math.max(...lines.map((line) => ctx.measureText(line).width));
+        const boxW = maxWidth + pad * 2;
+        const boxH = lines.length * lineHeight + pad * 1.5;
+        const x = pad;
+        const y = h - boxH - pad;
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+        ctx.beginPath();
+        ctx.roundRect(x, y, boxW, boxH, Math.round(baseSize * 0.45));
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textBaseline = "top";
+        lines.forEach((line, i) => {
+          ctx.fillText(line, x + pad, y + pad * 0.75 + i * lineHeight);
+        });
+      }
+
+      fileInput.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        loadedFilename = file.name.replace(/\.[^.]+$/, "") + "-stamped.jpg";
+
+        const buffer = await file.arrayBuffer();
+        const exif = parseJpegExif(buffer);
+        exifOut.textContent = exif
+          ? JSON.stringify(exif, null, 2)
+          : "No JPEG EXIF APP1 header found (e.g. PNG/WebP or stripped metadata). You can still type custom timestamp/location lines above.";
+
+        tsInput.value = exif?.formattedTimestamp || new Date().toISOString().replace("T", " ").slice(0, 19);
+        gpsInput.value = exif?.gps?.formatted || "";
+
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.onload = () => {
+          loadedImage = img;
+          renderCanvas();
+          downloadBtn.disabled = false;
+          URL.revokeObjectURL(objectUrl);
+        };
+        img.src = objectUrl;
+      });
+
+      [tsInput, gpsInput, noteInput].forEach((el) => el.addEventListener("input", renderCanvas));
+
+      downloadBtn.addEventListener("click", () => {
+        if (!loadedImage) return;
+        const link = document.createElement("a");
+        link.download = loadedFilename;
+        link.href = canvas.toDataURL("image/jpeg", 0.92);
+        link.click();
+      });
+    </script>
+  </body>
+</html>
