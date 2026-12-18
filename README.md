@@ -12,6 +12,7 @@ Zero-dependency browser-local JPEG EXIF reader (`DateTimeOriginal` + GPS DMS→D
 
 - **[Online Photo Timestamp Tool](https://www.shunqiwujie.com/rapixa/tools/timestamp-photo-online/?utm_source=github&utm_medium=referral&utm_campaign=launch-kit)** — Drop any JPEG to automatically parse EXIF `DateTimeOriginal` and GPS coordinates locally via HTML5 Canvas, add address/notes, and export a stamped copy without uploading photos to any server.
 - **[Add GPS Coordinates to Photo Online](https://www.shunqiwujie.com/rapixa/tools/add-gps-to-photo-online/?utm_source=github&utm_medium=referral&utm_campaign=launch-kit)** — Overlay latitude/longitude coordinates, street address, and capture time on existing photos directly in your browser.
+- **[Offline Batch Photo & PDF Watermark Tool](https://www.shunqiwujie.com/qingyin/watermark/en/?utm_source=github&utm_medium=referral&utm_campaign=launch-kit#pdf-watermark)** — Companion browser-local tool (`Lightmark Camera Web`) for bulk text/logo/tiled watermarks on up to 100 photos and up to 30 multi-page PDFs with zero server upload (selectable PDF text preserved).
 
 ## Mobile Apps (iPhone, iPad & Android)
 
@@ -76,13 +77,17 @@ Serve the repo root with any static file server (e.g., `npx serve .` or `python3
 
 ---
 
-## Official Guides & Comparisons
+## Official Guides, Templates & Comparisons
 
+- [Industry Watermark Templates Gallery (GPS, Work, Delivery & Patrol)](https://www.shunqiwujie.com/rapixa/templates/?utm_source=github&utm_medium=referral&utm_campaign=launch-kit)
+- [Best Ad-Free & Prepaid GPS Timestamp Camera Apps (2026 Buyer's Guide)](https://www.shunqiwujie.com/rapixa/best-ad-free-timestamp-camera/?utm_source=github&utm_medium=referral&utm_campaign=launch-kit)
+- [All 17-Language Rapixa Step-by-Step Guides Hub](https://www.shunqiwujie.com/rapixa/guides/?utm_source=github&utm_medium=referral&utm_campaign=launch-kit)
 - [How to Add Timestamp to iPhone Photos](https://www.shunqiwujie.com/rapixa/guides/add-timestamp-to-iphone-photos/)
 - [Rapixa vs. Timemark](https://www.shunqiwujie.com/rapixa/vs-timemark/)
 - [Rapixa vs. GPS Map Camera](https://www.shunqiwujie.com/rapixa/vs-gps-map-camera/)
 - [Delivery Proof (POD) Workflow](https://www.shunqiwujie.com/rapixa/for-delivery/)
 - [Field Inspection & Construction Workflow](https://www.shunqiwujie.com/rapixa/for-inspection/)
+- [Offline Batch PDF Watermark Guide (No Upload)](https://www.shunqiwujie.com/qingyin/en/guides/pdf-watermark-offline/)
 
 ## License
 
